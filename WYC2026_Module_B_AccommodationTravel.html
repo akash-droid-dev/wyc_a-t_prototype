@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WYC 2026 - Accommodation & Travel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #FFFFFF;
+            color: #111827;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            background-color: #F9FAFB;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: #FFFFFF;
+            border-right: 1px solid #E5E7EB;
+            padding: 20px 0;
+            overflow-y: auto;
+            transition: transform 0.3s;
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+            position: absolute;
+            height: 100%;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 30px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #BE123C;
+            border-bottom: 1px solid #E5E7EB;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin: 0;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #374151;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: #F9FAFB;
+            color: #BE123C;
+        }
+
+        .sidebar-nav a.active {
+            background-color: #FEE2E7;
+            color: #BE123C;
+            border-left: 3px solid #BE123C;
+            padding-left: 17px;
+            font-weight: 600;
+        }
+
+        .sidebar-nav svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #E5E7EB;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+        }
+
+        .toggle-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: #111827;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .header-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .header-btn:hover {
+            color: #BE123C;
+        }
+
+        /* CONTENT AREA */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        /* CARDS */
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #6B7280;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: #9CA3AF;
+            margin-top: 8px;
+        }
+
+        /* SUMMARY GRID */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* SECTION */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #FFFFFF;
+        }
+
+        thead {
+            background-color: #F9FAFB;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #E5E7EB;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #F9FAFB;
+        }
+
+        tbody tr:hover {
+            background-color: #F3F4F6;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-green {
+            background-color: #DCFCE7;
+            color: #166534;
+        }
+
+        .badge-blue {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .badge-amber {
+            background-color: #FEF3C7;
+            color: #B45309;
+        }
+
+        .badge-red {
+            background-color: #FEE2E7;
+            color: #BE123C;
+        }
+
+        .badge-gray {
+            background-color: #F3F4F6;
+            color: #6B7280;
+        }
+
+        .badge-purple {
+            background-color: #E9D5FF;
+            color: #7E22CE;
+        }
+
+        .badge-teal {
+            background-color: #CCFBF1;
+            color: #0D9488;
+        }
+
+        .badge-indigo {
+            background-color: #E0E7FF;
+            color: #312E81;
+        }
+
+        /* BUTTONS */
+        .btn {
+            background-color: #BE123C;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #A00836;
+        }
+
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: #111827;
+            border: 1px solid #E5E7EB;
+        }
+
+        .btn-secondary:hover {
+            background-color: #F9FAFB;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* GRID LAYOUT */
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .room-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .room-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #BE123C;
+        }
+
+        .room-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .room-meta {
+            font-size: 12px;
+            color: #6B7280;
+            margin-bottom: 12px;
+        }
+
+        /* FILTERS */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input, .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 13px;
+            background-color: #FFFFFF;
+        }
+
+        .filter-select {
+            cursor: pointer;
+        }
+
+        /* MANIFEST CARDS */
+        .manifest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        /* CHARTS */
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .chart-label {
+            width: 150px;
+            font-size: 13px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            flex: 1;
+            background-color: #F3F4F6;
+            border-radius: 4px;
+            height: 24px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #BE123C 0%, #E11D48 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #FFFFFF;
+            border-radius: 8px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #E5E7EB;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: 0;
+                top: 60px;
+                height: calc(100% - 60px);
+                z-index: 99;
+            }
+
+            .toggle-btn {
+                display: block;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .room-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .room-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .filter-input, .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">WYC 2026</div>
+            <ul class="sidebar-nav">
+                <li><a href="#" data-screen="dashboard" class="nav-link active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    Dashboard
+                </a></li>
+                <li><a href="#" data-screen="properties" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Property Master
+                </a></li>
+                <li><a href="#" data-screen="rooming" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4l3-3 3 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2z"></path><circle cx="12" cy="10" r="1.5"></circle><path d="M12 13v3"></path></svg>
+                    Rooming Workbench
+                </a></li>
+                <li><a href="#" data-screen="requirements" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Stay Requirements
+                </a></li>
+                <li><a href="#" data-screen="itinerary" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    Itinerary Management
+                </a></li>
+                <li><a href="#" data-screen="manifest" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    Manifest Planner
+                </a></li>
+                <li><a href="#" data-screen="accommodation" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    Accommodation Desk
+                </a></li>
+                <li><a href="#" data-screen="travel" class="nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 6V4a1 1 0 0 1 1-1h2m0 0h4m0 0h2a1 1 0 0 1 1 1v2"></path><path d="M14 18v2"></path><path d="M10 18v2"></path></svg>
+                    Travel Desk
+                </a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- HEADER -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="toggle-btn" id="toggleSidebar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                    <div class="header-title">WYC 2026 - Accommodation & Travel</div>
+                </div>
+                <div class="header-right">
+                    <button class="header-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                    <button class="header-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    </button>
+                    <button class="header-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 3 16 7 20 7 20 21 8 21"></polyline><line x1="9" y1="9" x2="20" y2="9"></line></svg>
+                        Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <div class="content" id="content">
+                <!-- Screens will render here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">Modal</span>
+                <button style="background: none; border: none; cursor: pointer; font-size: 24px; color: #6B7280;" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <script>
+        // STATE
+        let currentScreen = 'dashboard';
+        let sidebarOpen = true;
+
+        // DEMO DATA
+        const properties = [
+            { id: 'P001', name: 'Hotel Ashoka Delhi', address: 'Diplomatic Enclave, New Delhi', category: 'Luxury 5-Star', total: 85, available: 12, contact: '+91-11-2600-4000' },
+            { id: 'P002', name: 'Yoga Village Resort Rishikesh', address: 'Rishikesh, Uttarakhand', category: 'Resort', total: 120, available: 25, contact: '+91-135-241-0101' },
+            { id: 'P003', name: 'Sports Complex Noida', address: 'Noida Sports Complex', category: 'Sports Complex', total: 60, available: 8, contact: '+91-120-411-1111' },
+            { id: 'P004', name: 'Grand Hyatt Delhi', address: 'Bhikaji Cama Place, New Delhi', category: 'Luxury 5-Star', total: 75, available: 18, contact: '+91-11-4675-1234' }
+        ];
+
+        const roomTypes = [
+            { type: 'Single', capacity: 1, count: 68 },
+            { type: 'Double', capacity: 2, count: 95 },
+            { type: 'Twin', capacity: 2, count: 52 },
+            { type: 'Suite', capacity: 4, count: 78 },
+            { type: 'Dorm', capacity: 6, count: 47 }
+        ];
+
+        const rooms = [
+            { id: '101', property: 'P001', type: 'Single', floor: 1, status: 'Available', occupants: 0 },
+            { id: '102', property: 'P001', type: 'Double', floor: 1, status: 'Occupied', occupants: 2 },
+            { id: '103', property: 'P001', type: 'Twin', floor: 1, status: 'Reserved', occupants: 0 },
+            { id: '201', property: 'P002', type: 'Suite', floor: 2, status: 'Available', occupants: 0 },
+            { id: '202', property: 'P002', type: 'Double', floor: 2, status: 'Occupied', occupants: 2 },
+            { id: '203', property: 'P002', type: 'Dorm', floor: 2, status: 'Occupied', occupants: 5 },
+            { id: '301', property: 'P003', type: 'Single', floor: 3, status: 'Blocked', occupants: 0 },
+            { id: '302', property: 'P003', type: 'Double', floor: 3, status: 'Available', occupants: 0 },
+            { id: '401', property: 'P004', type: 'Twin', floor: 4, status: 'Occupied', occupants: 2 },
+            { id: '402', property: 'P004', type: 'Suite', floor: 4, status: 'Vacated', occupants: 0 },
+            { id: '104', property: 'P001', type: 'Double', floor: 1, status: 'Available', occupants: 0 },
+            { id: '204', property: 'P002', type: 'Single', floor: 2, status: 'Reserved', occupants: 0 }
+        ];
+
+        const stayRequirements = [
+            { id: 'WYC-2026-001', name: 'Raj Kumar', delegation: 'India', checkin: '2026-02-28', checkout: '2026-03-10', property: 'P001', room: 'Single', meals: 'Vegetarian', status: 'Planned' },
+            { id: 'WYC-2026-002', name: 'Tanaka Yuki', delegation: 'Japan', checkin: '2026-02-27', checkout: '2026-03-08', property: 'P002', room: 'Double', meals: 'Vegetarian', status: 'Checked In' },
+            { id: 'WYC-2026-003', name: 'Maria Santos', delegation: 'Brazil', checkin: '2026-02-28', checkout: '2026-03-12', property: 'P004', room: 'Twin', meals: 'Vegan', status: 'Planned' },
+            { id: 'WYC-2026-004', name: 'Hans Mueller', delegation: 'Germany', checkin: '2026-03-01', checkout: '2026-03-15', property: 'P001', room: 'Suite', meals: 'Gluten-free', status: 'Not Planned' },
+            { id: 'WYC-2026-005', name: 'Sarah Johnson', delegation: 'USA', checkin: '2026-02-28', checkout: '2026-03-11', property: 'P002', room: 'Double', meals: 'Standard', status: 'Planned' },
+            { id: 'WYC-2026-006', name: 'Priya Sharma', delegation: 'India', checkin: '2026-02-27', checkout: '2026-03-10', property: 'P003', room: 'Single', meals: 'Vegetarian', status: 'Checked In' },
+            { id: 'WYC-2026-007', name: 'Somchai Thakur', delegation: 'Thailand', checkin: '2026-02-28', checkout: '2026-03-09', property: 'P004', room: 'Double', meals: 'Vegetarian', status: 'Planned' },
+            { id: 'WYC-2026-008', name: 'Akira Nakamura', delegation: 'Japan', checkin: '2026-03-02', checkout: '2026-03-13', property: 'P001', room: 'Single', meals: 'Vegetarian', status: 'Not Planned' },
+            { id: 'WYC-2026-009', name: 'Lucia Rossi', delegation: 'Italy', checkin: '2026-02-28', checkout: '2026-03-11', property: 'P002', room: 'Suite', meals: 'Vegetarian', status: 'Planned' },
+            { id: 'WYC-2026-010', name: 'James Chen', delegation: 'USA', checkin: '2026-03-01', checkout: '2026-03-14', property: 'P004', room: 'Twin', meals: 'Standard', status: 'Checked Out' }
+        ];
+
+        const itineraries = [
+            { id: 'ITN-001', wyc_id: 'WYC-2026-001', name: 'Raj Kumar', type: 'Arrival', mode: 'Flight', carrier: 'AI-312', datetime: '2026-02-28 10:30', origin: 'Mumbai', destination: 'Delhi', terminal: 'T3', status: 'Planned' },
+            { id: 'ITN-002', wyc_id: 'WYC-2026-002', name: 'Tanaka Yuki', type: 'Arrival', mode: 'Flight', carrier: 'ANA-714', datetime: '2026-02-27 14:15', origin: 'Tokyo', destination: 'Delhi', terminal: 'T1', status: 'Landed' },
+            { id: 'ITN-003', wyc_id: 'WYC-2026-003', name: 'Maria Santos', type: 'Arrival', mode: 'Flight', carrier: 'TAP-456', datetime: '2026-02-28 18:45', origin: 'Lisbon', destination: 'Delhi', terminal: 'T3', status: 'Not Received' },
+            { id: 'ITN-004', wyc_id: 'WYC-2026-004', name: 'Hans Mueller', type: 'Arrival', mode: 'Flight', carrier: 'LH-763', datetime: '2026-03-01 08:00', origin: 'Frankfurt', destination: 'Delhi', terminal: 'T1', status: 'Planned' },
+            { id: 'ITN-005', wyc_id: 'WYC-2026-005', name: 'Sarah Johnson', type: 'Arrival', mode: 'Flight', carrier: 'UA-902', datetime: '2026-02-28 22:30', origin: 'Chicago', destination: 'Delhi', terminal: 'T3', status: 'Not Received' },
+            { id: 'ITN-006', wyc_id: 'WYC-2026-006', name: 'Priya Sharma', type: 'Arrival', mode: 'Train', carrier: 'Rajdhani', datetime: '2026-02-27 06:00', origin: 'Bangalore', destination: 'Delhi', terminal: 'New Delhi Stn', status: 'Picked Up' },
+            { id: 'ITN-007', wyc_id: 'WYC-2026-001', name: 'Raj Kumar', type: 'Departure', mode: 'Flight', carrier: 'AI-313', datetime: '2026-03-10 11:00', origin: 'Delhi', destination: 'Mumbai', terminal: 'T3', status: 'Planned' },
+            { id: 'ITN-008', wyc_id: 'WYC-2026-002', name: 'Tanaka Yuki', type: 'Departure', mode: 'Flight', carrier: 'ANA-715', datetime: '2026-03-08 10:00', origin: 'Delhi', destination: 'Tokyo', terminal: 'T1', status: 'Planned' },
+            { id: 'ITN-009', wyc_id: 'WYC-2026-007', name: 'Somchai Thakur', type: 'Arrival', mode: 'Flight', carrier: 'TG-402', datetime: '2026-02-28 16:30', origin: 'Bangkok', destination: 'Delhi', terminal: 'T3', status: 'Planned' },
+            { id: 'ITN-010', wyc_id: 'WYC-2026-009', name: 'Lucia Rossi', type: 'Arrival', mode: 'Flight', carrier: 'AZ-789', datetime: '2026-02-28 20:00', origin: 'Rome', destination: 'Delhi', terminal: 'T1', status: 'Not Received' },
+            { id: 'ITN-011', wyc_id: 'WYC-2026-010', name: 'James Chen', type: 'Arrival', mode: 'Flight', carrier: 'UA-902', datetime: '2026-03-01 22:30', origin: 'New York', destination: 'Delhi', terminal: 'T3', status: 'Not Received' },
+            { id: 'ITN-012', wyc_id: 'WYC-2026-003', name: 'Maria Santos', type: 'Departure', mode: 'Flight', carrier: 'TAP-457', datetime: '2026-03-12 19:00', origin: 'Delhi', destination: 'Lisbon', terminal: 'T3', status: 'Planned' }
+        ];
+
+        const manifests = [
+            { id: 'MF-001', route: 'Airport T3 → Hotel Ashoka', datetime: '2026-02-28 09:00', vehicle: 'Coach-001', driver: 'Rajesh Singh', passengers: 24, status: 'Confirmed' },
+            { id: 'MF-002', route: 'Airport T1 → Yoga Village', datetime: '2026-02-27 14:30', vehicle: 'Coach-002', driver: 'Amit Kumar', passengers: 18, status: 'In Transit' },
+            { id: 'MF-003', route: 'Hotel Ashoka → Venue', datetime: '2026-03-01 07:00', vehicle: 'Coach-003', driver: 'Vikram Patel', passengers: 45, status: 'Draft' },
+            { id: 'MF-004', route: 'Station → Sports Complex', datetime: '2026-02-27 08:00', vehicle: 'Coach-004', driver: 'Suresh Nair', passengers: 12, status: 'Completed' },
+            { id: 'MF-005', route: 'Airport T3 → Grand Hyatt', datetime: '2026-03-01 10:00', vehicle: 'Coach-005', driver: 'Deepak Verma', passengers: 20, status: 'Confirmed' },
+            { id: 'MF-006', route: 'Yoga Village → Venue', datetime: '2026-03-01 06:30', vehicle: 'Coach-006', driver: 'Ravi Shankar', passengers: 35, status: 'Draft' },
+            { id: 'MF-007', route: 'All Hotels → Airport (Return)', datetime: '2026-03-15 08:00', vehicle: 'Coach-007', driver: 'Arjun Singh', passengers: 60, status: 'Draft' },
+            { id: 'MF-008', route: 'Venue → All Hotels (Evening)', datetime: '2026-03-05 18:00', vehicle: 'Coach-008', driver: 'Harsh Gupta', passengers: 50, status: 'Draft' }
+        ];
+
+        const activityLog = [
+            { time: '14:32', action: 'Check-in', user: 'WYC-2026-002', room: '102', property: 'Hotel Ashoka' },
+            { time: '13:45', action: 'Room Assignment', user: 'WYC-2026-005', room: '202', property: 'Yoga Village' },
+            { time: '12:15', action: 'Itinerary Update', user: 'WYC-2026-001', action_detail: 'Arrival Confirmed', property: 'Delhi Airport T3' },
+            { time: '11:30', action: 'Manifest Created', manifest: 'MF-005', route: 'Airport → Grand Hyatt', property: 'In Progress' },
+            { time: '10:22', action: 'Check-out', user: 'WYC-2026-010', room: '401', property: 'Grand Hyatt' },
+            { time: '09:15', action: 'Room Release', room: '301', property: 'Sports Complex', action_detail: 'Blocked' },
+            { time: '08:45', action: 'Arrival Noted', user: 'WYC-2026-006', property: 'New Delhi Station', action_detail: 'Picked Up' },
+            { time: '08:00', action: 'System Start', user: 'Admin', action_detail: 'Daily Operations Begin', property: 'All Properties' }
+        ];
+
+        // SCREEN FUNCTIONS - Dashboard
+        function renderDashboard() {
+            return `<div><div class="summary-grid"><div class="card"><div class="card-title">Total Properties</div><div class="card-value">4</div><div class="card-subtitle">All operational</div></div><div class="card"><div class="card-title">Rooms Available</div><div class="card-value">63 / 340</div><div class="card-subtitle">18.5% available</div></div><div class="card"><div class="card-title">Check-ins Today</div><div class="card-value">12</div><div class="card-subtitle">In progress</div></div><div class="card"><div class="card-title">Check-outs Today</div><div class="card-value">5</div><div class="card-subtitle">Completed</div></div></div><div class="summary-grid"><div class="card"><div class="card-title">Arrivals Today</div><div class="card-value">28</div><div class="card-subtitle">Expected</div></div><div class="card"><div class="card-title">Departures Today</div><div class="card-value">15</div><div class="card-subtitle">Expected</div></div><div class="card"><div class="card-title">Active Manifests</div><div class="card-value">8</div><div class="card-subtitle">In planning/transit</div></div><div class="card"><div class="card-title">Unassigned Participants</div><div class="card-value">34</div><div class="card-subtitle">Awaiting assignment</div></div></div><div class="section"><div class="section-title">Room Occupancy by Property</div><div class="card"><div class="chart-bar"><div class="chart-label">Hotel Ashoka Delhi</div><div class="chart-container"><div class="chart-fill" style="width: 85%;">85%</div></div></div><div class="chart-bar"><div class="chart-label">Yoga Village Resort</div><div class="chart-container"><div class="chart-fill" style="width: 79%;">79%</div></div></div><div class="chart-bar"><div class="chart-label">Sports Complex Noida</div><div class="chart-container"><div class="chart-fill" style="width: 87%;">87%</div></div></div><div class="chart-bar"><div class="chart-label">Grand Hyatt Delhi</div><div class="chart-container"><div class="chart-fill" style="width: 76%;">76%</div></div></div></div></div><div class="section"><div class="section-title">Recent Activity</div><div class="card"><table><thead><tr><th>Time</th><th>Action</th><th>Details</th><th>Property</th></tr></thead><tbody>${activityLog.map(log => `<tr><td>${log.time}</td><td><strong>${log.action}</strong></td><td>${log.user || log.manifest || 'System'} - ${log.room || log.action_detail || ''}</td><td>${log.property}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+        }
+
+        function renderProperties() {
+            return `<div><div class="section-title"><span>Property Master</span><button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add Property</button></div><div class="card"><table><thead><tr><th>ID</th><th>Property Name</th><th>Category</th><th>Total Rooms</th><th>Available</th><th>Contact</th><th>Actions</th></tr></thead><tbody>${properties.map(p => `<tr><td>${p.id}</td><td><strong>${p.name}</strong><br><span style="color: #9CA3AF; font-size: 12px;">${p.address}</span></td><td>${p.category}</td><td>${p.total}</td><td><strong>${p.available}</strong> / ${p.total}</td><td>${p.contact}</td><td><button class="btn btn-secondary btn-small">Edit</button><button class="btn btn-secondary btn-small">View</button></td></tr>`).join('')}</tbody></table></div><div class="section"><div class="section-title">Room Inventory</div><div class="card"><table><thead><tr><th>Room Type</th><th>Capacity</th><th>Total Available</th></tr></thead><tbody>${roomTypes.map(rt => `<tr><td><strong>${rt.type}</strong></td><td>${rt.capacity} person${rt.capacity > 1 ? 's' : ''}</td><td>${rt.count}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+        }
+
+        function renderRooming() {
+            return `<div><div class="section-title"><span>Rooming Workbench</span></div><div class="card"><div class="filter-bar"><select class="filter-select"><option>All Properties</option>${properties.map(p => `<option>${p.name}</option>`).join('')}</select><select class="filter-select"><option>All Room Types</option>${roomTypes.map(rt => `<option>${rt.type}</option>`).join('')}</select><select class="filter-select"><option>All Status</option><option>Available</option><option>Reserved</option><option>Occupied</option><option>Vacated</option><option>Blocked</option></select><input type="text" class="filter-input" placeholder="Search room..."></div></div><div class="room-grid">${rooms.map(room => {const statusMap = {'Available': 'badge-green','Reserved': 'badge-blue','Occupied': 'badge-amber','Vacated': 'badge-gray','Blocked': 'badge-red'};const prop = properties.find(p => p.id === room.property);return `<div class="room-card" onclick="showRoomModal('${room.id}')"><div class="room-number">Room ${room.id}</div><div class="room-meta"><div>${prop.name}</div><div>Type: ${room.type} | Floor: ${room.floor}</div></div><div><span class="badge ${statusMap[room.status]}">${room.status}</span></div></div>`;}).join('')}</div></div>`;
+        }
+
+        function renderRequirements() {
+            const statusMap = {'Planned': 'badge-blue','Not Planned': 'badge-gray','Checked In': 'badge-green','Checked Out': 'badge-purple'};
+            return `<div><div class="section-title"><span>Stay Requirements</span><button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add Stay Requirement</button></div><div class="card"><table><thead><tr><th>WYC ID</th><th>Name</th><th>Delegation</th><th>Check-in</th><th>Check-out</th><th>Property Pref</th><th>Room Pref</th><th>Meals</th><th>Status</th></tr></thead><tbody>${stayRequirements.map(req => `<tr><td><strong>${req.id}</strong></td><td>${req.name}</td><td>${req.delegation}</td><td>${req.checkin}</td><td>${req.checkout}</td><td>${properties.find(p => p.id === req.property)?.name || '-'}</td><td>${req.room}</td><td>${req.meals}</td><td><span class="badge ${statusMap[req.status]}">${req.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        }
+
+        function renderItinerary() {
+            const statusMap = {'Not Received': 'badge-gray','Planned': 'badge-blue','Landed': 'badge-green','Picked Up': 'badge-teal','Dropped': 'badge-purple','Departed': 'badge-indigo'};
+            return `<div><div class="section-title"><span>Itinerary Management</span><button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add Itinerary</button></div><div class="card"><div class="filter-bar"><select class="filter-select"><option>All Types</option><option>Arrival</option><option>Departure</option></select><input type="date" class="filter-input"><select class="filter-select"><option>All Modes</option><option>Flight</option><option>Train</option><option>Bus</option></select></div><table><thead><tr><th>WYC ID</th><th>Name</th><th>Type</th><th>Mode</th><th>Carrier/Number</th><th>Date/Time</th><th>Origin/Destination</th><th>Terminal</th><th>Status</th></tr></thead><tbody>${itineraries.map(itn => `<tr><td><strong>${itn.wyc_id}</strong></td><td>${itn.name}</td><td><span class="badge ${itn.type === 'Arrival' ? 'badge-blue' : 'badge-purple'}">${itn.type}</span></td><td>${itn.mode}</td><td>${itn.carrier}</td><td>${itn.datetime}</td><td>${itn.origin} → ${itn.destination}</td><td>${itn.terminal}</td><td><span class="badge ${statusMap[itn.status]}">${itn.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        }
+
+        function renderManifest() {
+            const statusMap = {'Draft': 'badge-gray','Confirmed': 'badge-blue','In Transit': 'badge-amber','Completed': 'badge-green'};
+            return `<div><div class="section-title"><span>Manifest Planner</span><button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Create Manifest</button></div><div class="manifest-grid">${manifests.map(m => `<div class="card" style="cursor: pointer;" onclick="showManifestModal('${m.id}')"><div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;"><strong>${m.id}</strong><span class="badge ${statusMap[m.status]}">${m.status}</span></div><div style="font-size: 13px; margin-bottom: 8px;"><strong>${m.route}</strong></div><div style="font-size: 12px; color: #6B7280; margin-bottom: 8px;"><div>${m.datetime}</div><div>${m.vehicle}</div><div>${m.driver}</div></div><div style="padding-top: 12px; border-top: 1px solid #E5E7EB; margin-top: 12px;"><span style="font-weight: 600; color: #111827;">${m.passengers}</span> passengers</div></div>`).join('')}</div></div>`;
+        }
+
+        function renderAccommodation() {
+            return `<div><div class="section-title">Accommodation Desk</div><div class="summary-grid"><div class="card"><div class="card-title">Available Rooms</div><div class="card-value">63</div></div><div class="card"><div class="card-title">Occupied Rooms</div><div class="card-value">277</div></div><div class="card"><div class="card-title">Reserved Rooms</div><div class="card-value">25</div></div><div class="card"><div class="card-title">Blocked Rooms</div><div class="card-value">3</div></div></div><div class="section"><div class="section-title">Live Room Status</div><div class="card"><div class="room-grid">${rooms.map(room => {const statusColor = {'Available': '#10B981','Reserved': '#3B82F6','Occupied': '#F59E0B','Vacated': '#9CA3AF','Blocked': '#EF4444'};return `<div style="padding: 12px; background-color: ${statusColor[room.status]}20; border: 1px solid ${statusColor[room.status]}; border-radius: 6px; text-align: center;"><div style="font-weight: 600; color: #111827;">${room.id}</div><div style="font-size: 12px; color: #6B7280;">${room.type}</div><div style="font-size: 11px; color: ${statusColor[room.status]}; font-weight: 600; margin-top: 4px;">${room.status}</div></div>`;}).join('')}</div></div></div><div class="section"><div class="section-title">Quick Actions</div><div class="card"><div style="display: flex; gap: 12px; flex-wrap: wrap;"><button class="btn">Check-In</button><button class="btn">Confirm Occupancy</button><button class="btn">Check-Out</button><button class="btn">Release Room</button></div></div></div><div class="section"><div class="section-title">Recent Desk Actions</div><div class="card"><table><thead><tr><th>Time</th><th>Action</th><th>Room</th><th>Participant</th><th>Status</th></tr></thead><tbody><tr><td>14:32</td><td>Check-In</td><td>102</td><td>WYC-2026-002</td><td><span class="badge badge-green">Completed</span></td></tr><tr><td>13:45</td><td>Room Assignment</td><td>202</td><td>WYC-2026-005</td><td><span class="badge badge-green">Confirmed</span></td></tr><tr><td>12:15</td><td>Check-Out</td><td>401</td><td>WYC-2026-010</td><td><span class="badge badge-blue">Processed</span></td></tr><tr><td>11:30</td><td>Room Release</td><td>301</td><td>System</td><td><span class="badge badge-gray">Blocked</span></td></tr><tr><td>10:22</td><td>Check-In</td><td>203</td><td>WYC-2026-006</td><td><span class="badge badge-green">Completed</span></td></tr><tr><td>09:15</td><td>Room Assignment</td><td>104</td><td>WYC-2026-007</td><td><span class="badge badge-green">Confirmed</span></td></tr></tbody></table></div></div></div>`;
+        }
+
+        function renderTravel() {
+            return `<div><div class="section-title">Travel Desk - Today's Movements</div><div class="section"><div class="section-title">Arrival Board</div><div class="card"><table><thead><tr><th>WYC ID</th><th>Name</th><th>Carrier/Flight</th><th>Expected Time</th><th>Status</th><th>Action</th></tr></thead><tbody>${itineraries.filter(i => i.type === 'Arrival').slice(0, 6).map(itn => `<tr><td><strong>${itn.wyc_id}</strong></td><td>${itn.name}</td><td>${itn.carrier}</td><td>${itn.datetime}</td><td><span class="badge ${itn.status === 'Landed' ? 'badge-green' : itn.status === 'Picked Up' ? 'badge-teal' : 'badge-blue'}">${itn.status}</span></td><td><button class="btn btn-secondary btn-small">Mark Landed</button></td></tr>`).join('')}</tbody></table></div></div><div class="section"><div class="section-title">Departure Board</div><div class="card"><table><thead><tr><th>WYC ID</th><th>Name</th><th>Carrier/Flight</th><th>Departure Time</th><th>Status</th><th>Action</th></tr></thead><tbody>${itineraries.filter(i => i.type === 'Departure').slice(0, 4).map(itn => `<tr><td><strong>${itn.wyc_id}</strong></td><td>${itn.name}</td><td>${itn.carrier}</td><td>${itn.datetime}</td><td><span class="badge badge-blue">${itn.status}</span></td><td><button class="btn btn-secondary btn-small">Mark Departed</button></td></tr>`).join('')}</tbody></table></div></div><div class="section"><div class="section-title">Quick Actions</div><div class="card"><div style="display: flex; gap: 12px; flex-wrap: wrap;"><button class="btn">Mark Landed</button><button class="btn">Mark Picked Up</button><button class="btn">Mark Dropped</button><button class="btn">Mark Departed</button><button class="btn">Mark No-Show</button></div></div></div><div class="section"><div class="section-title">Movement Log</div><div class="card"><table><thead><tr><th>Time</th><th>WYC ID</th><th>Name</th><th>Event</th><th>Location</th><th>Status</th></tr></thead><tbody><tr><td>14:15</td><td>WYC-2026-002</td><td>Tanaka Yuki</td><td>Arrival</td><td>Delhi Airport T1</td><td><span class="badge badge-green">Landed</span></td></tr><tr><td>13:45</td><td>WYC-2026-006</td><td>Priya Sharma</td><td>Arrival</td><td>New Delhi Station</td><td><span class="badge badge-teal">Picked Up</span></td></tr><tr><td>12:30</td><td>WYC-2026-010</td><td>James Chen</td><td>Departure</td><td>Grand Hyatt Delhi</td><td><span class="badge badge-purple">Dropped</span></td></tr><tr><td>11:00</td><td>WYC-2026-001</td><td>Raj Kumar</td><td>Check-In</td><td>Hotel Ashoka Delhi</td><td><span class="badge badge-green">Confirmed</span></td></tr><tr><td>10:15</td><td>WYC-2026-005</td><td>Sarah Johnson</td><td>Arrival</td><td>Delhi Airport T3</td><td><span class="badge badge-blue">En Route</span></td></tr><tr><td>09:30</td><td>Manifest</td><td>MF-002</td><td>Dispatch</td><td>Airport → Yoga Village</td><td><span class="badge badge-amber">In Transit</span></td></tr><tr><td>08:45</td><td>WYC-2026-004</td><td>Hans Mueller</td><td>Itinerary</td><td>Frankfurt (Scheduled)</td><td><span class="badge badge-blue">Planned</span></td></tr><tr><td>08:00</td><td>System</td><td>Operations</td><td>Daily Start</td><td>All Facilities</td><td><span class="badge badge-green">Active</span></td></tr></tbody></table></div></div></div>`;
+        }
+
+        // SCREEN MANAGER
+        function showScreen(screenName) {
+            currentScreen = screenName;
+            let html = '';
+            switch (screenName) {
+                case 'dashboard': html = renderDashboard(); break;
+                case 'properties': html = renderProperties(); break;
+                case 'rooming': html = renderRooming(); break;
+                case 'requirements': html = renderRequirements(); break;
+                case 'itinerary': html = renderItinerary(); break;
+                case 'manifest': html = renderManifest(); break;
+                case 'accommodation': html = renderAccommodation(); break;
+                case 'travel': html = renderTravel(); break;
+            }
+            document.getElementById('content').innerHTML = html;
+            updateActiveNav();
+        }
+
+        function updateActiveNav() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.screen === currentScreen) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // MODALS
+        function showRoomModal(roomId) {
+            const room = rooms.find(r => r.id === roomId);
+            const prop = properties.find(p => p.id === room.property);
+            const modal = document.getElementById('modal');
+            document.getElementById('modalTitle').textContent = 'Assign Room ' + room.id;
+            document.getElementById('modalBody').innerHTML = '<div class="form-group"><label class="form-label">Room Details</label><p style="font-size: 13px; color: #374151;"><strong>' + room.id + '</strong> (' + room.type + ', Floor ' + room.floor + ', ' + prop.name + ')<br>Status: <span class="badge badge-gray">' + room.status + '</span></p></div><div class="form-group"><label class="form-label">Select Participant</label><select class="form-select"><option>Choose participant...</option>' + stayRequirements.map(s => '<option>' + s.id + ' - ' + s.name + '</option>').join('') + '</select></div>';
+            document.getElementById('modalFooter').innerHTML = '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn" onclick="closeModal()">Assign Room</button>';
+            modal.classList.add('active');
+        }
+
+        function showManifestModal(manifestId) {
+            const manifest = manifests.find(m => m.id === manifestId);
+            const modal = document.getElementById('modal');
+            document.getElementById('modalTitle').textContent = manifest.id + ' - Passenger List';
+            const passengers = stayRequirements.slice(0, manifest.passengers);
+            document.getElementById('modalBody').innerHTML = '<div style="margin-bottom: 16px;"><p style="font-size: 13px; margin-bottom: 8px;"><strong>Route:</strong> ' + manifest.route + '</p><p style="font-size: 13px; margin-bottom: 8px;"><strong>Date/Time:</strong> ' + manifest.datetime + '</p><p style="font-size: 13px; margin-bottom: 8px;"><strong>Vehicle:</strong> ' + manifest.vehicle + ' | <strong>Driver:</strong> ' + manifest.driver + '</p></div><div style="border-top: 1px solid #E5E7EB; padding-top: 16px;"><p style="font-size: 13px; font-weight: 600; margin-bottom: 12px;">Passengers (' + passengers.length + ')</p><div style="font-size: 12px;">' + passengers.map((p, i) => '<div style="padding: 4px 0;">' + (i + 1) + '. ' + p.id + ' - ' + p.name + '</div>').join('') + '</div></div>';
+            document.getElementById('modalFooter').innerHTML = '<button class="btn btn-secondary" onclick="closeModal()">Close</button>';
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // EVENT LISTENERS
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.nav-link')) {
+                e.preventDefault();
+                const screenName = e.target.closest('.nav-link').dataset.screen;
+                showScreen(screenName);
+            }
+        });
+
+        document.getElementById('toggleSidebar').addEventListener('click', function () {
+            const sidebar = document.getElementById('sidebar');
+            sidebarOpen = !sidebarOpen;
+            sidebar.classList.toggle('hidden');
+        });
+
+        document.getElementById('modal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // INITIAL RENDER
+        showScreen('dashboard');
+    </script>
+</body>
+</html>
